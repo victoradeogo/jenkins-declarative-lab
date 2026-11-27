@@ -18,6 +18,23 @@ pipeline {
        }
    
     stages {
+
+
+
+        stage('Credentials Demo') {
+    steps {
+        withCredentials([
+            usernamePassword(
+                credentialsId: 'dockerhub-practice',
+                usernameVariable: 'DOCKER_USER',
+                passwordVariable: 'DOCKER_PASS'
+            )
+        ]) {
+            echo "Docker username: ${DOCKER_USER}"
+            echo "Docker password is securely retrieved."
+            }
+          }
+        }
         stage('Show Configuration') {
           steps {
            echo "Selected deployment environment: ${params.APP_ENV}"
