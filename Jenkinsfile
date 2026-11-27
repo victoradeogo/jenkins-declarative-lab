@@ -59,6 +59,25 @@ pipeline {
              }
            }
 
+       stage('Docker Hub Authentication') {
+    steps {
+        withCredentials([
+            usernamePassword(
+                credentialsId: 'dockerhub-practice',
+                usernameVariable: 'DOCKER_USER',
+                passwordVariable: 'DOCKER_PASS'
+            )
+        ]) {
+            sh '''
+                echo "$DOCKER_PASS" | docker login \
+                    --username "$DOCKER_USER" \
+                    --password-stdin
+            '''
+               }
+             }
+          }
+        
+        
         stage('Error Handling Demo') {
           steps {
             script {
