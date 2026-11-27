@@ -18,7 +18,18 @@ pipeline {
        }
    
     stages {
-
+       stage('GitHub Authentication Demo') {
+         steps {
+          withCredentials([
+            gitUsernamePassword(
+                credentialsId: 'github-pat-practice',
+                gitToolName: 'Default'
+            )
+        ]) {
+            sh 'git ls-remote https://github.com/victoradeogo/jenkins-declarative-lab.git HEAD'
+           }
+         }
+       }
 
 
         stage('Credentials Demo') {
