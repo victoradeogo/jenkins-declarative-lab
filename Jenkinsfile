@@ -1,202 +1,89 @@
-
-pipeline {
-    agent any
-    
-    }
-
-    stages {
-       stage('GitHub Authentication Demo') {
-         steps {
-          withCredentials([
-            gitUsernamePassword(
-                credentialsId: 'github-pat-practice',
-                gitToolName: 'Default'
-            )
-        ]) {
-            sh 'git ls-remote https://github.com/victoradeogo/jenkins-declarative-lab.git HEAD'
-           }
-         }
-       }
-
-
-        stage('Credentials Demo') {
-    steps {
-        withCredentials([
-            usernamePassword(
-                credentialsId: 'dockerhub-practice',
-                usernameVariable: 'DOCKER_USER',
-                passwordVariable: 'DOCKER_PASS'
-            )
-        ]) {
-            echo "Docker username: ${DOCKER_USER}"
-            echo "Docker password is securely retrieved."
-            }
-          }
-        }
-        stage('Show Configuration') {
-          steps {
-           echo "Selected deployment environment: ${params.APP_ENV}"
-             }
-           }
-        stage('Show Environment Variables') {
-          steps {
-           echo "Application Name: ${env.APP_NAME}"
-           echo "Application Version: ${env.APP_VERSION}"
-           echo "Build Tool: ${env.BUILD_TOOL}"
-             }
-           }
-
-       stage('Docker Hub Authentication') {
-    steps {
-        withCredentials([
-            usernamePassword(
-                credentialsId: 'dockerhub-practice',
-                usernameVariable: 'DOCKER_USER',
-                passwordVariable: 'DOCKER_PASS'
-            )
-        ]) {
-            sh '''
-                echo "$DOCKER_PASS" | docker login \
-                    --username "$DOCKER_USER" \
-                    --password-stdin
-            '''
-               }
-             }
-          }
-
-
-        stage('Error Handling Demo') {
-          steps {
-            script {
-              try {
-                echo 'Starting operation...'
-                error 'Simulated application error!'
-                 } catch (err) {
-                 echo "Error caught: ${err}"
-
-                  }
-             }
-            }
-          }
-        stage('Checkout') {
-            steps {
-                echo 'Checking out source code...'
-
-            }
-        }
-
-   
-      
-       stage('Environment Check') {
-            steps {
-                echo 'Building Maven application...'
-                sh ''' cd maven-demo
-                       mvn clean compile
-                        '''
-
-             }
-           }
-
-        stage('Build') {
-            steps {
-                echo 'this is the build stage'
-                
-            }
-        }
-      
-        stage('Test') {
-        
-            steps {
-                echo 'This is the test stage'
-                
-            }
-        }
-
-      stage('Package') {
-        
-            steps {
-                echo 'This is the package stage'
-            
-           
-            }
-
-          
-stage('Test Credentials') {
-    steps {
-        withCredentials([
-            usernamePassword(
-                credentialsId: 'demo-app-credentials',
-                usernameVariable: 'APP_USER',
-                passwordVariable: 'APP_PASSWORD'
-            )
-        ]) {
-            sh '''
-                echo "Username is: $APP_USER"
-                echo "Password has been retrieved successfully"
-            '''
-        }
-    }
-}
-
-        }
-
-
-
-
-
-
-
-
-
-          stage('Package') {
-                steps {
-                 echo 'packaging the application...'
-                   sh ''' cd maven-demo
-                   mvn package -DskipTests '''
-
-                }
+pipeline{
+   parameters{
+      choice(name: 'APP_DEPLOYMENT',
+             choices: ['Testing', 'Development', 'Production']'
+             description: 'Select a deployment environment')
               }
 
-        stage('Deploy to Development') {
-          when {
-            expression {
-            params.APP_ENV == 'development'
-           }
-        }
-          steps {
-           echo 'Deploying application to development environment...'
-       }
-      }
-        stage('Deploy to Production') {
-            when {
-              expression {
-              params.APP_ENV == 'production'
-             }
-          }
-        steps {
-          echo 'Deploying application to production environment...'
-        }
-       }
-      }
-
-    post{
-
-
-         always {junit 'maven-demo/target/surefire-reports/TEST-*.xml'
-
-         echo 'End of pipeline'
+   environment{
+             APP_NAME = 'jova'
+             APP_VERSION = '1.0-SNAPSHOT'
+             BUILD_TOOL = 'maven'
                }
 
-         success {
-             archiveArtifacts artifacts: 'maven-demo/target/*.jar', fingerprint: true
-             echo 'congratulations, your pipeline was successful'
-        }
-         failure{echo 'Your pipeline failed, check your pipeline script'
-            }
-          unstable {
-          echo 'WARNING: Your pipeline is unstable. Please investigate.'
+   options{skipStagesAfterUnstable()}
+
+   triggers{
+         pollSCM('H/5 * * * *')
            }
 
-         }
+   stages{
+     
+      stage('Configurations'){
+         steps{
+          echo 'Checking configurations'
+          sh '''git --version
+                java --version
+                mvn --version'''
+               }
+              }
+               
+       stage('Parameters'){
+           steps{
+              echo "Select a deployment environment: ${params.APP_DEPLOYMENT}"
+                 }
 
-}
+       stage('environment'){
+           steps{
+              echo "Application name: ${env.APP_NAME}"
+                }
+               }
+
+       stage('Compilation'){
+            steps{
+              echo 'Compiling application'
+              sh '''cd maven-demo
+                    mvn clean compile'''
+                  }
+                 } 
+
+          stage('Test') {
+            steps {
+                echo 'Testing the application...'
+                dir('maven-demo') {
+                    sh 'mvn test'
+                }
+            }
+          }
+
+         stage('Build'){
+              steps{
+                echo 'Packaging the application'
+                sh '''cd maven-demo
+                      mvn package -DskipTests'''
+                   }
+                  }
+
+         stage('Condition'){
+            when{
+              expression{
+                 params.APP_DEPLOYMENT == "Production"}
+                 }
+               steps{
+                  echo 'Deploying to Production'
+                    }
+                   }
+                  }
+
+           post{
+            success{
+               archiveArtifacts(artifacts: 'maven-demo/target/*.jar', fingerprint: true)
+               echo 'Congratulations, pipeline executed successfully'
+                    }
+            always{junit 'maven-demo/target/surefire-reports/Test-*.xml'
+                   echo 'End of pipeline'
+                    }
+            unstable{ echo 'Build unstable, investigate your code'}
+        }
+   
+
