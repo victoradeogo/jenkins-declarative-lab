@@ -97,7 +97,7 @@ stage('Deploy to Production') {
         echo 'Deploying application to Production environment'
     }
 }
-
+   }
            post{
             success{
                archiveArtifacts(artifacts: 'maven-demo/target/*.jar', fingerprint: true)
@@ -110,4 +110,4 @@ stage('Deploy to Production') {
         }
    
 }
-}
+
