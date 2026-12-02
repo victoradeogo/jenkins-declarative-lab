@@ -32,7 +32,7 @@ pipeline{
            steps{
               echo "Select a deployment environment: ${params.APP_DEPLOYMENT}"
                  }
-
+       }
        stage('environment'){
            steps{
               echo "Application name: ${env.APP_NAME}"
