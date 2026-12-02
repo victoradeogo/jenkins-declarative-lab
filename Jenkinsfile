@@ -63,18 +63,40 @@ pipeline{
                 sh '''cd maven-demo
                       mvn package -DskipTests'''
                    }
-                  }
+                }
 
-         stage('Condition'){
-            when{
-              expression{
-                 params.APP_DEPLOYMENT == "Production"}
-                 }
-               steps{
-                  echo 'Deploying to Production'
-                    }
-                   }
-                  }
+        stage('Deploy to Testing') {
+          when {
+           expression {
+            params.APP_DEPLOYMENT == 'Testing'
+          }
+         }
+          steps {
+            echo 'Deploying application to Testing environment'
+    }
+}
+
+stage('Deploy to Development') {
+    when {
+        expression {
+            params.APP_DEPLOYMENT == 'Development'
+        }
+    }
+    steps {
+        echo 'Deploying application to Development environment'
+    }
+}
+
+stage('Deploy to Production') {
+    when {
+        expression {
+            params.APP_DEPLOYMENT == 'Production'
+        }
+    }
+    steps {
+        echo 'Deploying application to Production environment'
+    }
+}
 
            post{
             success{
