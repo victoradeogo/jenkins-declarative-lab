@@ -1,4 +1,5 @@
 pipeline{
+   agent any
    parameters{
       choice(name: 'APP_DEPLOYMENT',
              choices: ['Testing', 'Development', 'Production'],
@@ -86,4 +87,4 @@ pipeline{
             unstable{ echo 'Build unstable, investigate your code'}
         }
    
-
+}
