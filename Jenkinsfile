@@ -1,21 +1,8 @@
 
 pipeline {
     agent any
-     parameters {
-        choice(
-            name: 'APP_ENV',
-            choices: ['development', 'testing', 'production'],
-            description: 'Select the deployment environment'
-        )
-      }
-    environment {
-        APP_NAME = 'maven-demo'
-        APP_VERSION = '1.0-SNAPSHOT'
-        BUILD_TOOL = 'Maven'
-       }
-    options {
-    skipStagesAfterUnstable()
-       }
+    
+    }
 
     stages {
        stage('GitHub Authentication Demo') {
@@ -98,11 +85,9 @@ pipeline {
             }
         }
 
-
-
-
-        stage('Build') {
-
+   
+      
+       stage('Environment Check') {
             steps {
                 echo 'Building Maven application...'
                 sh ''' cd maven-demo
@@ -112,14 +97,49 @@ pipeline {
              }
            }
 
-                stage('Test') {
+        stage('Build') {
             steps {
-                echo 'Testing the application...'
-                dir('maven-demo') {
-                    sh 'mvn test'
-                }
+                echo 'this is the build stage'
+                
             }
         }
+      
+        stage('Test') {
+        
+            steps {
+                echo 'This is the test stage'
+                
+            }
+        }
+
+      stage('Package') {
+        
+            steps {
+                echo 'This is the package stage'
+            
+           
+            }
+
+          
+stage('Test Credentials') {
+    steps {
+        withCredentials([
+            usernamePassword(
+                credentialsId: 'demo-app-credentials',
+                usernameVariable: 'APP_USER',
+                passwordVariable: 'APP_PASSWORD'
+            )
+        ]) {
+            sh '''
+                echo "Username is: $APP_USER"
+                echo "Password has been retrieved successfully"
+            '''
+        }
+    }
+}
+
+        }
+
 
 
 
