@@ -80,7 +80,7 @@ pipeline{
                archiveArtifacts(artifacts: 'maven-demo/target/*.jar', fingerprint: true)
                echo 'Congratulations, pipeline executed successfully'
                     }
-            always{junit 'maven-demo/target/surefire-reports/Test-*.xml'
+            always{junit 'maven-demo/target/surefire-reports/TEST-*.xml'
                    echo 'End of pipeline'
                     }
             unstable{ echo 'Build unstable, investigate your code'}
