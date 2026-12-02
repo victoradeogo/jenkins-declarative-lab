@@ -44,14 +44,29 @@ pipeline {
             steps {
                 echo 'This is the package stage'
             
+           
             }
+
+          
+stage('Test Credentials') {
+    steps {
+        withCredentials([
+            usernamePassword(
+                credentialsId: 'demo-app-credentials',
+                usernameVariable: 'APP_USER',
+                passwordVariable: 'APP_PASSWORD'
+            )
+        ]) {
+            sh '''
+                echo "Username is: $APP_USER"
+                echo "Password has been retrieved successfully"
+            '''
+        }
+    }
+}
+
         }
 
-
-
-
-
-      
 
     post {
         success {
