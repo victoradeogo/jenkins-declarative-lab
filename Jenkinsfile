@@ -16,7 +16,7 @@ pipeline {
     options {
     skipStagesAfterUnstable()
        }
-   
+
     stages {
        stage('GitHub Authentication Demo') {
          steps {
@@ -76,8 +76,8 @@ pipeline {
                }
              }
           }
-        
-        
+
+
         stage('Error Handling Demo') {
           steps {
             script {
@@ -86,7 +86,7 @@ pipeline {
                 error 'Simulated application error!'
                  } catch (err) {
                  echo "Error caught: ${err}"
-                
+
                   }
              }
             }
@@ -94,42 +94,48 @@ pipeline {
         stage('Checkout') {
             steps {
                 echo 'Checking out source code...'
-                
+
             }
         }
 
-       
+
 
 
         stage('Build') {
-         
+
             steps {
                 echo 'Building Maven application...'
                 sh ''' cd maven-demo
                        mvn clean compile
                         '''
-              
+
              }
            }
-        stage('Test') {
+
+                stage('Test') {
             steps {
                 echo 'Testing the application...'
-              catchError(buildResult: 'UNSTABLE', stageResult: 'UNSTABLE') {
-            sh ''' cd maven-demo
-                   mvn test '''
-        }
-            
+                dir('maven-demo') {
+                    sh 'mvn test'
+                }
             }
-         }
+        }
 
-       stage('Package') {
-            steps {
-                echo 'packaging the application...'
-                sh ''' cd maven-demo
+
+
+
+
+
+
+
+          stage('Package') {
+                steps {
+                 echo 'packaging the application...'
+                   sh ''' cd maven-demo
                    mvn package -DskipTests '''
-            
-            }
-        }
+
+                }
+              }
 
         stage('Deploy to Development') {
           when {
@@ -152,25 +158,25 @@ pipeline {
         }
        }
       }
-   
+
     post{
-      
-       
+
+
          always {junit 'maven-demo/target/surefire-reports/TEST-*.xml'
-        
+
          echo 'End of pipeline'
                }
-            
+
          success {
-             archiveArtifacts artifacts: 'maven-demo/target/*.jar', fingerprint: true 
+             archiveArtifacts artifacts: 'maven-demo/target/*.jar', fingerprint: true
              echo 'congratulations, your pipeline was successful'
-        } 
+        }
          failure{echo 'Your pipeline failed, check your pipeline script'
             }
           unstable {
           echo 'WARNING: Your pipeline is unstable. Please investigate.'
-           }      
-                
-         }     
- 
+           }
+
+         }
+
 }
