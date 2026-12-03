@@ -6,3 +6,4 @@ this is a poll test
 Try this again
 tgis my build
 This is build 36
+SCM Polling Test - Jenkins should detect this change automatically.
