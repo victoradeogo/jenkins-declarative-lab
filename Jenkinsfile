@@ -31,7 +31,7 @@ pipeline{
                
        stage('Parameters'){
            steps{
-              echo "Select a deployment environment: ${params.APP_DEPLOYMENT}"
+              echo "Select a deployment infrastructure: ${params.APP_DEPLOYMENT}"
                  }
        }
        stage('environment'){
@@ -72,7 +72,7 @@ pipeline{
           }
          }
           steps {
-            echo 'Deploying application to Testing environment'
+            echo 'Deploying application to Testing infrastructure'
     }
 }
 
@@ -83,7 +83,7 @@ stage('Deploy to Development') {
         }
     }
     steps {
-        echo 'Deploying application to Development environment'
+        echo 'Deploying application to Development infrastructure'
     }
 }
 
@@ -94,7 +94,7 @@ stage('Deploy to Production') {
         }
     }
     steps {
-        echo 'Deploying application to Production environment'
+        echo 'Deploying application to Production infrastructure'
     }
 }
    }
