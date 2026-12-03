@@ -10,6 +10,6 @@ class AppTest {
         App app = new App();
 
         String result = app.getGreeting();
-    assertEquals("Hello from Jenkins pipeline -BROKEN!", result);
+    assertEquals("Hello from Jenkins pipeline!", result);
     }
 }
