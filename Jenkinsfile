@@ -19,7 +19,6 @@ pipeline{
            }
 
    stages{
-     
       stage('Configurations'){
          steps{
           echo 'Checking configurations'
@@ -56,8 +55,28 @@ pipeline{
                 }
             }
           }
+         stage('Parallel Execution') {
+           parallel {
+             stage('Unit Testing') {
+              steps {
+                echo 'Executing Unit Tests...'
+            }
+        }
 
-         stage('Build'){
+          stage('Integration Testing') {
+            steps {
+                echo 'Executing Integration Tests...'
+            }
+        }
+
+            stage('Security Scanning') {
+              steps {
+                echo 'Executing Security Scanning...'
+             }
+          }
+        }
+      }
+           stage('Build'){
               steps{
                 echo 'Packaging the application'
                 sh '''cd maven-demo
