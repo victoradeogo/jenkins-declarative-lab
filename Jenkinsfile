@@ -55,27 +55,58 @@ pipeline{
                 }
             }
           }
-         stage('Parallel Execution') {
-           parallel {
-             stage('Unit Testing') {
-              steps {
-                echo 'Executing Unit Tests...'
-            }
-        }
+         
+stage('Parallel Execution') {
+    parallel {
 
-          stage('Integration Testing') {
+        stage('Unit Testing') {
             steps {
-                echo 'Executing Integration Tests...'
+                ws("${env.WORKSPACE}@unit-test") {
+                    checkout scm
+
+                    dir('maven-demo') {
+                        sh 'mvn clean test'
+                    }
+                }
             }
         }
 
-            stage('Security Scanning') {
-              steps {
-                echo 'Executing Security Scanning...'
-             }
-          }
+        stage('Package Validation') {
+            steps {
+                ws("${env.WORKSPACE}@package-validation") {
+                    checkout scm
+
+                    dir('maven-demo') {
+                        sh 'mvn package -DskipTests'
+                    }
+                }
+            }
         }
-      }
+
+        stage('Code Inspection') {
+            steps {
+                ws("${env.WORKSPACE}@code-inspection") {
+                    checkout scm
+
+                    dir('maven-demo') {
+                        sh '''
+                            echo "Checking Maven project files..."
+
+                            test -f pom.xml
+                            test -f src/main/java/com/example/App.java
+                            test -f src/test/java/com/example/AppTest.java
+
+                            grep -q "class App" src/main/java/com/example/App.java
+
+                            echo "Code inspection checks passed."
+                        '''
+                    }
+                }
+            }
+        }
+    }
+}
+
            stage('Build'){
               steps{
                 echo 'Packaging the application'
