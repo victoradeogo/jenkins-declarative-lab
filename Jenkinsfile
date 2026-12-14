@@ -80,8 +80,9 @@ stage('Compilation'){
           }
          
 stage('Parallel Execution') {
-    parallel { 
-         failFast true
+   failFast true
+   parallel { 
+         
         stage('Unit Testing') {
             steps {
                 ws("${env.WORKSPACE}@unit-test") {
