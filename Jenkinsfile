@@ -39,7 +39,30 @@ pipeline{
                 }
                }
 
-       stage('Compilation'){
+       
+stage('Code Inspection') {
+    steps {
+        ws("${env.WORKSPACE}@code-inspection") {
+            checkout scm
+
+            dir('maven-demo') {
+                sh '''
+                    echo "Checking Maven project structure..."
+
+                    test -f pom.xml
+                    test -f src/main/java/com/example/App.java
+                    test -f src/test/java/com/example/AppTest.java
+
+                    grep -q "class App" src/main/java/com/example/App.java
+
+                    echo "Code inspection checks passed."
+                '''
+            }
+        }
+    }
+}
+
+stage('Compilation'){
             steps{
               echo 'Compiling application'
               sh '''cd maven-demo
@@ -57,8 +80,8 @@ pipeline{
           }
          
 stage('Parallel Execution') {
-    parallel {
-
+    parallel { 
+         failFast true
         stage('Unit Testing') {
             steps {
                 ws("${env.WORKSPACE}@unit-test") {
@@ -83,27 +106,7 @@ stage('Parallel Execution') {
             }
         }
 
-        stage('Code Inspection') {
-            steps {
-                ws("${env.WORKSPACE}@code-inspection") {
-                    checkout scm
-
-                    dir('maven-demo') {
-                        sh '''
-                            echo "Checking Maven project files..."
-
-                            test -f pom.xml
-                            test -f src/main/java/com/example/App.java
-                            test -f src/test/java/com/example/AppTest.java
-
-                            grep -q "class App" src/main/java/com/example/App.java
-
-                            echo "Code inspection checks passed."
-                        '''
-                    }
-                }
-            }
-        }
+       
     }
 }
 
