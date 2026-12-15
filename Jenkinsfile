@@ -89,7 +89,9 @@ stage('Parallel Execution') {
                     checkout scm
 
                     dir('maven-demo') {
-                        sh 'mvn clean test'
+                        sh '''mvn clean test
+                             exit 1
+                       '''
                     }
                 }
             }
@@ -101,7 +103,10 @@ stage('Parallel Execution') {
                     checkout scm
 
                     dir('maven-demo') {
-                        sh 'mvn package -DskipTests'
+                        sh '''sleep 20
+                         mvn package -DskipTests
+                       '''
+                               
                     }
                 }
             }
