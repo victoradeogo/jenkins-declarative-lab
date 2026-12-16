@@ -160,7 +160,7 @@ stage('Parallel Execution') {
              '''
 }
     }
-}
+
 
 stage('Deploy to Development') {
     when {
