@@ -150,7 +150,15 @@ stage('Parallel Execution') {
           }
          }
           steps {
+           
             echo 'Deploying application to Testing infrastructure'
+
+            sh '''
+              echo "Checking application artifact..."
+              test -f maven-demo/target/maven-demo-1.0-SNAPSHOT.jar
+              ls -lh maven-demo/target/maven-demo-1.0-SNAPSHOT.jar
+             '''
+}
     }
 }
 
