@@ -70,14 +70,7 @@ stage('Compilation'){
                   }
                  } 
 
-          stage('Test') {
-            steps {
-                echo 'Testing the application...'
-                dir('maven-demo') {
-                    sh 'mvn test'
-                }
-            }
-          }
+        
          
 stage('Parallel Execution') {
    failFast true
@@ -85,36 +78,41 @@ stage('Parallel Execution') {
          
         stage('Unit Testing') {
             steps {
-                ws("${env.WORKSPACE}@unit-test") {
-                    checkout scm
+                ws("${env.WORKSPACE}@unit-test") 
+               { checkout scm
 
-                    dir('maven-demo') {
+                    dir('maven-demo') 
+                   
+                   
+                   {
                         sh 'mvn clean test'
                              
                        
                     }
+                   stash name: 'unit-test-reports',
+                  includes: 'maven-demo/target/surefire-reports/TEST-*.xml'
                 }
             }
         }
 
-        stage('Package Validation') {
-            steps {
-                ws("${env.WORKSPACE}@package-validation") {
-                    checkout scm
-
-                    dir('maven-demo') {
-                        sh 'mvn package -DskipTests'
-                       
-                               
-                    }
-                }
-            }
+     stage('Dependency Validation') {
+    steps {
+        dir('maven-demo') {
+            sh 'mvn dependency:tree'
         }
-
-       
+    }
+} 
+          
     }
 }
 
+      stage('Collect Test Reports') {
+    steps {
+        unstash 'unit-test-reports'
+        echo 'JUnit test reports collected successfully.'
+    }
+}
+      
            stage('Build'){
               steps{
                 echo 'Packaging the application'
@@ -123,6 +121,28 @@ stage('Parallel Execution') {
                    }
                 }
 
+      stage('Post-Build Checks') {
+    parallel {
+        stage('Integration Testing') {
+            steps {
+                sh '''
+                    mkdir -p maven-demo/reports/integration
+                    echo "Preparing integration testing..."
+                '''
+            }
+        }
+
+        stage('Security Scanning') {
+            steps {
+                sh '''
+                    mkdir -p maven-demo/reports/security
+                    echo "Preparing security scanning..."
+                '''
+            }
+        }
+    }
+}
+      
         stage('Deploy to Testing') {
           when {
            expression {
