@@ -118,7 +118,8 @@ stage('Parallel Execution') {
                 echo 'Packaging the application'
                 sh '''cd maven-demo
                       mvn package -DskipTests
-                      sha256sum target/maven-demo-1.0-SNAPSHOT.jar
+                      sha256sum target/maven-demo-1.0-SNAPSHOT.jar >app-checksum.txt
+                      cat app-checksum.txt
                  '''
                    }
                 }
