@@ -117,7 +117,9 @@ stage('Parallel Execution') {
               steps{
                 echo 'Packaging the application'
                 sh '''cd maven-demo
-                      mvn package -DskipTests'''
+                      mvn package -DskipTests
+                      sha256sum target/maven-demo-1.0-SNAPSHOT.jar
+                 '''
                    }
                 }
 
