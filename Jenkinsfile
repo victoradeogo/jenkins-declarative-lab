@@ -161,6 +161,7 @@ stage('Parallel Execution') {
               test -f maven-demo/target/maven-demo-1.0-SNAPSHOT.jar
               ls -lh maven-demo/target/maven-demo-1.0-SNAPSHOT.jar
               cd maven-demo
+              printf 'tampered content' >> target/maven-demo-1.0-SNAPSHOT.jar
               sha256sum -c app-checksum.txt
              '''
 }
