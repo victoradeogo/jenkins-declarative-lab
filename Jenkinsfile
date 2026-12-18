@@ -1,3 +1,4 @@
+@Library('jenkins-shared-library') _
 pipeline{
    agent any
    parameters{
@@ -113,16 +114,19 @@ stage('Parallel Execution') {
     }
 }
       
-           stage('Build'){
-              steps{
-                echo 'Packaging the application'
-                sh '''cd maven-demo
-                      mvn package -DskipTests
-                      sha256sum target/maven-demo-1.0-SNAPSHOT.jar >app-checksum.txt
-                      cat app-checksum.txt
-                 '''
-                   }
-                }
+  stage('Build') {
+    steps {
+        echo 'Packaging the application using Shared Library'
+
+        buildApp()
+
+        sh '''
+            cd maven-demo
+            sha256sum target/maven-demo-1.0-SNAPSHOT.jar > app-checksum.txt
+            cat app-checksum.txt
+        '''
+    }
+}
 
       stage('Post-Build Checks') {
     parallel {
