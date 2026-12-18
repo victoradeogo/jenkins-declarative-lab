@@ -145,6 +145,45 @@ stage('Parallel Execution') {
         }
     }
 }
+
+
+stage('Java Matrix Verification') {
+    matrix {
+        axes {
+            axis {
+                name 'JAVA_VERSION'
+                values '17', '21'
+            }
+        }
+
+        stages {
+            stage('Verify JDK') {
+                steps {
+                    script {
+                        def jdkHome = tool(
+                            name: "JDK${JAVA_VERSION}",
+                            type: 'hudson.model.JDK'
+                        )
+
+                        withEnv([
+                            "JAVA_HOME=${jdkHome}",
+                            "PATH+JAVA=${jdkHome}/bin"
+                        ]) {
+                            sh '''
+                                echo "Checking Java ${JAVA_VERSION}"
+                                java -version
+                                javac -version
+                                mvn -version
+                            '''
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+
       
         stage('Deploy to Testing') {
           when {
