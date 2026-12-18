@@ -118,7 +118,7 @@ stage('Parallel Execution') {
     steps {
         echo 'Packaging the application using Shared Library'
 
-        buildApp()
+       buildApp('maven-demo')
 
         sh '''
             cd maven-demo
