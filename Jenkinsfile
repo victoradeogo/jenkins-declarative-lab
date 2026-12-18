@@ -147,7 +147,7 @@ stage('Parallel Execution') {
 }
 
 
-stage('Java Matrix Verification') {
+stage('Java Matrix Testing') {
     matrix {
         axes {
             axis {
@@ -157,7 +157,7 @@ stage('Java Matrix Verification') {
         }
 
         stages {
-            stage('Verify JDK') {
+            stage('Run Maven Tests') {
                 steps {
                     script {
                         def jdkHome = tool(
@@ -169,12 +169,20 @@ stage('Java Matrix Verification') {
                             "JAVA_HOME=${jdkHome}",
                             "PATH+JAVA=${jdkHome}/bin"
                         ]) {
-                            sh '''
-                                echo "Checking Java ${JAVA_VERSION}"
-                                java -version
-                                javac -version
-                                mvn -version
-                            '''
+                            ws("${env.WORKSPACE}@matrix-java-${JAVA_VERSION}") {
+                                checkout scm
+
+                                dir('maven-demo') {
+                                    sh '''
+                                        echo "Testing with:"
+                                        java -version
+                                        javac -version
+                                        mvn -version
+
+                                        mvn clean test
+                                    '''
+                                }
+                            }
                         }
                     }
                 }
@@ -183,9 +191,7 @@ stage('Java Matrix Verification') {
     }
 }
 
-
-      
-        stage('Deploy to Testing') {
+     stage('Deploy to Testing') {
           when {
            expression {
             params.APP_DEPLOYMENT == 'Testing'
