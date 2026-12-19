@@ -128,6 +128,18 @@ stage('Parallel Execution') {
     }
 }
 
+stage('Build Docker Image') {
+    steps {
+        echo 'Building Docker image using Shared Library'
+
+        buildDockerImage(
+            'maven-demo',
+            'victor160/maven-demo',
+            '1.0-SNAPSHOT'
+        )
+    }
+}
+      
       stage('Post-Build Checks') {
     parallel {
         stage('Integration Testing') {
