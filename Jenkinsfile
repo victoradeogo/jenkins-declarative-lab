@@ -139,6 +139,20 @@ stage('Build Docker Image') {
         )
     }
 }
+
+      
+stage('Push Docker Image') {
+    steps {
+        echo 'Pushing Docker image to Docker Hub using Shared Library'
+
+        pushDockerImage(
+            'victor160/maven-demo',
+            '1.0-SNAPSHOT',
+            'dockerhub-practice'
+        )
+    }
+}
+
       
       stage('Post-Build Checks') {
     parallel {
