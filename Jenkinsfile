@@ -221,6 +221,16 @@ stage('Java Matrix Testing') {
     }
 }
 
+      stage('Run Docker Container') {
+    steps {
+        echo 'Running application container using Shared Library'
+
+        runDockerContainer(
+            'victor160/maven-demo',
+            '1.0-SNAPSHOT'
+        )
+    }
+}
      stage('Deploy to Testing') {
           when {
            expression {
