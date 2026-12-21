@@ -23,7 +23,7 @@
         </dependency>
     </dependencies>
 
-    <build>
+    
         
 <build>
     <plugins>
@@ -48,6 +48,6 @@
     </plugins>
 </build>
 
-    </build>
+   
 
 </project>
