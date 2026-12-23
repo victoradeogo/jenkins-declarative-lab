@@ -1,4 +1,4 @@
-@Library('jenkins-shared-library') _
+@Library('jenkins-shared-library@v1.1.0') _
 pipeline{
    agent any
    parameters{
