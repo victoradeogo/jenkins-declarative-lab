@@ -15,9 +15,6 @@ pipeline{
 
    options{skipStagesAfterUnstable()}
 
-   triggers{
-         pollSCM('H/2 * * * *')
-           }
 
    stages{
       stage('Configurations'){
